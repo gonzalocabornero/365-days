@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#101722">
 <meta name="description" content="Registra tu progreso día a día.">
 <title>365 PROGRESS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
 --bg:#0b1018;--panel:#131d2a;--panel2:#1b2939;
@@ -795,6 +800,10 @@ window.onresize=()=>{if($('page-stats').classList.contains('active'))drawChart()
 
 load();
 render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
