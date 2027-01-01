@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>365 PROGRESS · Panel de Rendimiento</title>
+  <style>
+    :root {
+      --bg-main: #0b0d10;
+      --bg-surface: #12151b;
+      --bg-surface-hover: #181c24;
+      --bg-elevated: #1c212b;
+      --border-subtle: #232936;
+      --border-strong: #323a4c;
+      --text-primary: #f3f5f8;
+      --text-secondary: #9aa3b2;
+      --text-muted: #646e82;
+      --accent: #39ff14;
+      --accent-dim: rgba(57, 255, 20, 0.12);
+      --accent-border: rgba(57, 255, 20, 0.35);
+      --accent-text: #061402;
+      --danger: #ff4d4f;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    header {
+      background-color: rgba(18, 21, 27, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: var(--radius-sm);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 0.75rem;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--bg-main);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.52rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.22);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-hover);
+    }
+
+    .btn-icon {
+      padding: 0.52rem 0.65rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3rem;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .page-header p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-top: 0.2rem;
+    }
+
+    .cycle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .cycle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Two-column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Cycle Consistency Matrix (Replaces "Enero de 2027") */
+    .matrix-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    select, input {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .matrix-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.12);
+      border-color: var(--text-secondary);
+    }
+
+    .day-cell.active-1 {
+      background: rgba(57, 255, 20, 0.25);
+      border-color: rgba(57, 255, 20, 0.45);
+    }
+
+    .day-cell.active-2 {
+      background: rgba(57, 255, 20, 0.6);
+      border-color: var(--accent);
+    }
+
+    .day-cell.active-3 {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .day-cell.selected {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 1px;
+    }
+
+    .matrix-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .legend-scale {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Table / Activity Log */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-state strong {
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Metrics Mini Grid */
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .mini-stat-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+    }
+
+    .mini-stat-box .label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-stat-box .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    /* Objectives & Exercise Breakdown */
+    .list-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .list-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    .badge-accent {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Tabs Visibility */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">365</span>
+        <span class="brand-title">365 PROGRESS</span>
+        <span class="brand-sub">Analítica de Rendimiento</span>
+      </div>
+
+      <nav id="mainNav">
+        <button class="nav-btn active" data-tab="panel">Panel</button>
+        <button class="nav-btn" data-tab="calendario">Matriz Anual</button>
+        <button class="nav-btn" data-tab="estadisticas">Métricas</button>
+        <button class="nav-btn" data-tab="ejercicios">Ejercicios</button>
+        <button class="nav-btn" data-tab="objetivos">Objetivos</button>
+        <button class="nav-btn" data-tab="historial">Historial</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openModal('serieModal')">+ Registrar serie</button>
+        <button class="btn btn-icon" title="Restablecer datos" onclick="resetDemoData()">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Top Context Bar -->
+    <div class="page-header">
+      <div>
+        <h1>Panel de Control</h1>
+        <p>Seguimiento de volumen diario, consistencia y cumplimiento de objetivos.</p>
+      </div>
+      <div class="cycle-pill">
+        <span class="cycle-dot"></span>
+        <span>Ciclo activo · 365 días</span>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Días activos</span>
+          <span class="kpi-tag">CICLO</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiActiveDays">0</div>
+        <div class="kpi-meta">Jornadas con al menos 1 serie</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Racha actual</span>
+          <span class="kpi-tag">CONSTANCIA</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiStreak">0d</div>
+        <div class="kpi-meta" id="kpiBestStreak">Mejor marca: 0d</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Series hoy</span>
+          <span class="kpi-tag">HOY</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiTodaySets">0</div>
+        <div class="kpi-meta">Volumen acumulado en la jornada</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Progreso anual</span>
+          <span class="kpi-tag tabular" id="kpiYearPctLabel">0%</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiYearPct">0%</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpiYearBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PANEL PRINCIPAL -->
+    <div id="tab-panel" class="tab-panel active">
+      <div class="workspace-grid">
+        <!-- Left Column -->
+        <div class="stack">
+          <!-- Consistency Matrix (No hardcoded January 2027) -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Mapa de Consistencia</div>
+                <div class="section-subtitle" id="selectedDayLabel">Bloque activo · Selecciona un día para inspeccionar</div>
+              </div>
+              <div class="matrix-controls">
+                <select id="blockSelector" onchange="renderMatrix()">
+                  <option value="0">Bloque 1 (Días 1–90)</option>
+                  <option value="1">Bloque 2 (Días 91–180)</option>
+                  <option value="2">Bloque 3 (Días 181–270)</option>
+                  <option value="3">Bloque 4 (Días 271–365)</option>
+                </select>
+                <button class="btn btn-secondary" onclick="openModal('serieModal')">+ Añadir</button>
+              </div>
+            </div>
+
+            <div class="matrix-grid" id="consistencyMatrix"></div>
+
+            <div class="matrix-legend">
+              <span id="dayInspectorText">Día 1: 0 series registradas</span>
+              <div class="legend-scale">
+                <span>Menos</span>
+                <span class="legend-box"></span>
+                <span class="legend-box" style="background: rgba(57,255,20,0.25);"></span>
+                <span class="legend-box" style="background: rgba(57,255,20,0.6);"></span>
+                <span class="legend-box" style="background: var(--accent);"></span>
+                <span>Más</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Actividad Reciente</div>
+                <div class="section-subtitle">Últimas series registradas en el sistema</div>
+              </div>
+              <button class="btn btn-secondary" onclick="switchTab('historial')">Ver historial</button>
+            </div>
+            <div id="recentActivityContainer"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="stack">
+          <!-- Summary Metrics -->
+          <div class="card">
+            <div class="section-head">
+              <div class="section-title">Métricas de Volumen</div>
+            </div>
+            <div class="mini-stats">
+              <div class="mini-stat-box">
+                <div class="label">Series registradas</div>
+                <div class="val tabular" id="statTotalSets">0</div>
+              </div>
+              <div class="mini-stat-box">
+                <div class="label">Media / día activo</div>
+                <div class="val tabular" id="statAvgSets">0</div>
+              </div>
+              <div class="mini-stat-box">
+                <div class="label">Ejercicios activos</div>
+                <div class="val tabular" id="statActiveExercises">0</div>
+              </div>
+              <div class="mini-stat-box">
+                <div class="label">Récord en 1 día</div>
+                <div class="val tabular" id="statMaxDay">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Objectives -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Objetivos Activos</div>
+                <div class="section-subtitle">Metas de volumen por ejercicio</div>
+              </div>
+              <button class="btn btn-secondary" onclick="openModal('objetivoModal')">+ Objetivo</button>
+            </div>
+            <div id="panelObjectivesList"></div>
+          </div>
+
+          <!-- Exercise Breakdown -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Rendimiento por Ejercicio</div>
+                <div class="section-subtitle">Distribución de series acumuladas</div>
+              </div>
+              <button class="btn btn-secondary" onclick="openModal('ejercicioModal')">+ Ejercicio</button>
+            </div>
+            <div id="panelExercisesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: MATRIZ ANUAL COMPLETA -->
+    <div id="tab-calendario" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Vista Completa del Ciclo (365 Días)</div>
+            <div class="section-subtitle">Haz clic en cualquier celda para registrar o revisar actividad</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('serieModal')">+ Registrar en día seleccionado</button>
+        </div>
+        <div class="matrix-grid" style="grid-template-columns: repeat(25, 1fr);" id="fullYearMatrix"></div>
+      </div>
+    </div>
+
+    <!-- TAB: MÉTRICAS -->
+    <div id="tab-estadisticas" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Desglose Analítico por Ejercicio</div>
+            <div class="section-subtitle">Comparativa de volumen total y participación porcentual</div>
+          </div>
+        </div>
+        <div id="analyticsDetailList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: EJERCICIOS -->
+    <div id="tab-ejercicios" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Catálogo de Ejercicios</div>
+            <div class="section-subtitle">Gestiona los movimientos disponibles para tus registros</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('ejercicioModal')">+ Nuevo ejercicio</button>
+        </div>
+        <div id="catalogExercisesList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: OBJETIVOS -->
+    <div id="tab-objetivos" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Planificación de Objetivos</div>
+            <div class="section-subtitle">Seguimiento cuantitativo de metas anuales</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('objetivoModal')">+ Crear objetivo</button>
+        </div>
+        <div id="fullObjectivesList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: HISTORIAL -->
+    <div id="tab-historial" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Historial Completo de Series</div>
+            <div class="section-subtitle">Filtra tus registros por ejercicio</div>
+          </div>
+          <select id="historyFilter" onchange="renderAll()">
+            <option value="ALL">Todos los ejercicios</option>
+          </select>
+        </div>
+        <div id="fullHistoryContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    365 PROGRESS · SISTEMA DE SEGUIMIENTO DE RENDIMIENTO
+  </footer>
+
+  <!-- MODAL: REGISTRAR SERIE -->
+  <div class="modal-backdrop" id="serieModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Registrar Serie</h3>
+        <button class="close-btn" onclick="closeModal('serieModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Ejercicio</label>
+        <select id="inputSerieExercise"></select>
+      </div>
+      <div class="form-group">
+        <label>Número de series</label>
+        <input type="number" id="inputSerieCount" min="1" max="100" value="1" />
+      </div>
+      <div class="form-group">
+        <label>Día del ciclo (1 – 365)</label>
+        <input type="number" id="inputSerieDay" min="1" max="365" value="1" />
+      </div>
+      <div class="form-group">
+        <label>Nota técnica (opcional)</label>
+        <input type="text" id="inputSerieNote" placeholder="Ej. 12 reps · RPE 8" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('serieModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="addSerie()">Guardar registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO EJERCICIO -->
+  <div class="modal-backdrop" id="ejercicioModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Nuevo Ejercicio</h3>
+        <button class="close-btn" onclick="closeModal('ejercicioModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre del ejercicio</label>
+        <input type="text" id="inputNewExercise" placeholder="Ej. Dominadas estrictas" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('ejercicioModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="addExercise()">Añadir ejercicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO OBJETIVO -->
+  <div class="modal-backdrop" id="objetivoModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Crear Objetivo</h3>
+        <button class="close-btn" onclick="closeModal('objetivoModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Ejercicio vinculado</label>
+        <select id="inputGoalExercise"></select>
+      </div>
+      <div class="form-group">
+        <label>Meta total de series</label>
+        <input type="number" id="inputGoalTarget" min="1" value="100" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('objetivoModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="addObjective()">Guardar objetivo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "365_progress_pro_v1";
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      selectedDay: 1,
+      todayDay: 1,
+      exercises: ["Flexiones", "Dominadas", "Sentadillas"],
+      logs: [],
+      objectives: []
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+    }
+
+    // Modals
+    function openModal(id) {
+      populateSelects();
+      document.getElementById("inputSerieDay").value = state.selectedDay;
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function populateSelects() {
+      const exOptions = state.exercises.map(ex => `<option value="${ex}">${ex}</option>`).join("");
+      document.getElementById("inputSerieExercise").innerHTML = exOptions || `<option value="">Sin ejercicios</option>`;
+      document.getElementById("inputGoalExercise").innerHTML = exOptions || `<option value="">Sin ejercicios</option>`;
+
+      const currentFilter = document.getElementById("historyFilter").value;
+      document.getElementById("historyFilter").innerHTML =
+        `<option value="ALL">Todos los ejercicios</option>` + exOptions;
+      if (state.exercises.includes(currentFilter)) {
+        document.getElementById("historyFilter").value = currentFilter;
+      }
+    }
+
+    // Actions
+    function addSerie() {
+      const exercise = document.getElementById("inputSerieExercise").value;
+      const count = parseInt(document.getElementById("inputSerieCount").value, 10);
+      const day = Math.min(365, Math.max(1, parseInt(document.getElementById("inputSerieDay").value, 10) || 1));
+      const note = document.getElementById("inputSerieNote").value.trim();
+
+      if (!exercise || isNaN(count) || count < 1) return;
+
+      state.logs.unshift({
+        id: Date.now(),
+        exercise,
+        count,
+        day,
+        note: note || "—"
+      });
+      state.selectedDay = day;
+      document.getElementById("inputSerieNote").value = "";
+      saveState();
+      closeModal("serieModal");
+      renderAll();
+    }
+
+    function addExercise() {
+      const name = document.getElementById("inputNewExercise").value.trim();
+      if (!name || state.exercises.includes(name)) return;
+      state.exercises.push(name);
+      document.getElementById("inputNewExercise").value = "";
+      saveState();
+      closeModal("ejercicioModal");
+      renderAll();
+    }
+
+    function addObjective() {
+      const exercise = document.getElementById("inputGoalExercise").value;
+      const target = parseInt(document.getElementById("inputGoalTarget").value, 10);
+      if (!exercise || isNaN(target) || target < 1) return;
+
+      const existing = state.objectives.find(o => o.exercise === exercise);
+      if (existing) {
+        existing.target = target;
+      } else {
+        state.objectives.push({ exercise, target });
+      }
+      saveState();
+      closeModal("objetivoModal");
+      renderAll();
+    }
+
+    function resetDemoData() {
+      if (confirm("¿Quieres restablecer todos los registros a cero?")) {
+        state = {
+          selectedDay: 1,
+          todayDay: 1,
+          exercises: ["Flexiones", "Dominadas", "Sentadillas"],
+          logs: [],
+          objectives: []
+        };
+        saveState();
+        renderAll();
+      }
+    }
+
+    // Calculations & Rendering
+    function getSetsByDay() {
+      const map = {};
+      state.logs.forEach(l => {
+        map[l.day] = (map[l.day] || 0) + l.count;
+      });
+      return map;
+    }
+
+    function renderMatrix() {
+      const setsByDay = getSetsByDay();
+      const block = parseInt(document.getElementById("blockSelector").value, 10);
+      const startDay = block * 90 + 1;
+      const endDay = block === 3 ? 365 : (block + 1) * 90;
+
+      const container = document.getElementById("consistencyMatrix");
+      container.innerHTML = "";
+
+      for (let d = startDay; d <= endDay; d++) {
+        const count = setsByDay[d] || 0;
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (count >= 6) cell.classList.add("active-3");
+        else if (count >= 3) cell.classList.add("active-2");
+        else if (count >= 1) cell.classList.add("active-1");
+        if (d === state.selectedDay) cell.classList.add("selected");
+
+        cell.title = `Día ${d}: ${count} series`;
+        cell.onclick = () => {
+          state.selectedDay = d;
+          renderMatrix();
+          renderFullYearMatrix();
+        };
+        container.appendChild(cell);
+      }
+
+      const selCount = setsByDay[state.selectedDay] || 0;
+      document.getElementById("dayInspectorText").textContent =
+        `Día ${state.selectedDay}: ${selCount} ${selCount === 1 ? "serie registrada" : "series registradas"}`;
+
+      renderFullYearMatrix();
+    }
+
+    function renderFullYearMatrix() {
+      const setsByDay = getSetsByDay();
+      const fullContainer = document.getElementById("fullYearMatrix");
+      fullContainer.innerHTML = "";
+      for (let d = 1; d <= 365; d++) {
+        const count = setsByDay[d] || 0;
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (count >= 6) cell.classList.add("active-3");
+        else if (count >= 3) cell.classList.add("active-2");
+        else if (count >= 1) cell.classList.add("active-1");
+        if (d === state.selectedDay) cell.classList.add("selected");
+        cell.title = `Día ${d}: ${count} series`;
+        cell.onclick = () => {
+          state.selectedDay = d;
+          renderMatrix();
+        };
+        fullContainer.appendChild(cell);
+      }
+    }
+
+    function renderAll() {
+      populateSelects();
+      const setsByDay = getSetsByDay();
+      const activeDaysList = Object.keys(setsByDay).map(Number).sort((a, b) => a - b);
+      const activeDaysCount = activeDaysList.length;
+
+      // Streak calculation
+      let currentStreak = 0;
+      let bestStreak = 0;
+      let tempStreak = 0;
+      for (let d = 1; d <= 365; d++) {
+        if (setsByDay[d] > 0) {
+          tempStreak++;
+          if (tempStreak > bestStreak) bestStreak = tempStreak;
+        } else {
+          tempStreak = 0;
+        }
+      }
+      if (activeDaysList.length > 0) {
+        let cursor = activeDaysList[activeDaysList.length - 1];
+        while (setsByDay[cursor] > 0) {
+          currentStreak++;
+          cursor--;
+        }
+      }
+
+      const totalSets = state.logs.reduce((acc, l) => acc + l.count, 0);
+      const todaySets = setsByDay[state.todayDay] || 0;
+      const yearPct = Math.round((activeDaysCount / 365) * 100);
+      const avgSets = activeDaysCount ? (totalSets / activeDaysCount).toFixed(1) : "0";
+      const maxDay = activeDaysCount ? Math.max(...Object.values(setsByDay)) : "—";
+
+      const setsByExercise = {};
+      state.logs.forEach(l => {
+        setsByExercise[l.exercise] = (setsByExercise[l.exercise] || 0) + l.count;
+      });
+      const activeExercisesCount = Object.keys(setsByExercise).length;
+
+      // Update KPIs
+      document.getElementById("kpiActiveDays").textContent = activeDaysCount;
+      document.getElementById("kpiStreak").textContent = `${currentStreak}d`;
+      document.getElementById("kpiBestStreak").textContent = `Mejor marca: ${bestStreak}d`;
+      document.getElementById("kpiTodaySets").textContent = todaySets;
+      document.getElementById("kpiYearPct").textContent = `${yearPct}%`;
+      document.getElementById("kpiYearPctLabel").textContent = `${activeDaysCount}/365`;
+      document.getElementById("kpiYearBar").style.width = `${yearPct}%`;
+
+      // Mini stats
+      document.getElementById("statTotalSets").textContent = totalSets;
+      document.getElementById("statAvgSets").textContent = avgSets;
+      document.getElementById("statActiveExercises").textContent = activeExercisesCount;
+      document.getElementById("statMaxDay").textContent = maxDay;
+
+      // Recent Activity
+      const recentContainer = document.getElementById("recentActivityContainer");
+      if (state.logs.length === 0) {
+        recentContainer.innerHTML = `
+          <div class="empty-state">
+            <strong>Sin registros todavía</strong>
+            Pulsa en "+ Registrar serie" para empezar tu seguimiento diario.
+          </div>`;
+      } else {
+        const rows = state.logs.slice(0, 6).map(l => `
+          <tr>
+            <td class="tabular">Día ${l.day}</td>
+            <td><strong>${l.exercise}</strong></td>
+            <td class="tabular"><span class="badge-accent">+${l.count}</span></td>
+            <td style="color: var(--text-secondary);">${l.note}</td>
+          </tr>
+        `).join("");
+        recentContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jornada</th>
+                  <th>Ejercicio</th>
+                  <th>Series</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+
+      // Objectives
+      const renderObjectivesHTML = () => {
+        if (state.objectives.length === 0) {
+          return `<div class="empty-state"><strong>Sin objetivos activos</strong>Define una meta de volumen para medir tu progreso.</div>`;
+        }
+        return state.objectives.map(obj => {
+          const done = setsByExercise[obj.exercise] || 0;
+          const pct = Math.min(100, Math.round((done / obj.target) * 100));
+          return `
+            <div class="list-item">
+              <div class="list-item-top">
+                <span>${obj.exercise}</span>
+                <span class="badge-accent tabular">${done} / ${obj.target} (${pct}%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        }).join("");
+      };
+      document.getElementById("panelObjectivesList").innerHTML = renderObjectivesHTML();
+      document.getElementById("fullObjectivesList").innerHTML = renderObjectivesHTML();
+
+      // Exercises Breakdown
+      const renderExercisesHTML = () => {
+        if (state.exercises.length === 0) {
+          return `<div class="empty-state"><strong>Sin ejercicios</strong>Añade ejercicios a tu catálogo.</div>`;
+        }
+        return state.exercises.map(ex => {
+          const count = setsByExercise[ex] || 0;
+          const share = totalSets > 0 ? Math.round((count / totalSets) * 100) : 0;
+          return `
+            <div class="list-item">
+              <div class="list-item-top">
+                <span>${ex}</span>
+                <span class="tabular" style="color: var(--text-secondary);">${count} series (${share}%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${share}%"></div>
+              </div>
+            </div>`;
+        }).join("");
+      };
+      document.getElementById("panelExercisesList").innerHTML = renderExercisesHTML();
+      document.getElementById("analyticsDetailList").innerHTML = renderExercisesHTML();
+      document.getElementById("catalogExercisesList").innerHTML = renderExercisesHTML();
+
+      // Full History
+      const filter = document.getElementById("historyFilter").value;
+      const filteredLogs = filter === "ALL" ? state.logs : state.logs.filter(l => l.exercise === filter);
+      const historyContainer = document.getElementById("fullHistoryContainer");
+
+      if (filteredLogs.length === 0) {
+        historyContainer.innerHTML = `<div class="empty-state"><strong>No hay registros para mostrar</strong></div>`;
+      } else {
+        const rows = filteredLogs.map(l => `
+          <tr>
+            <td class="tabular">Día ${l.day}</td>
+            <td><strong>${l.exercise}</strong></td>
+            <td class="tabular"><span class="badge-accent">+${l.count}</span></td>
+            <td style="color: var(--text-secondary);">${l.note}</td>
+          </tr>
+        `).join("");
+        historyContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jornada</th>
+                  <th>Ejercicio</th>
+                  <th>Series</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+
+      renderMatrix();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
