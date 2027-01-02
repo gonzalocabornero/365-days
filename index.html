@@ -103,6 +103,8 @@ width:100%;padding:12px;border:1px solid var(--line);
 border-radius:11px;background:#0d1622;color:var(--txt);outline:none
 }
 .field input:focus,.field select:focus{border-color:var(--green)}
+input[type="date"]{color-scheme:dark}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer}
 .wide{grid-column:1/-1}
 .series-list{display:grid;gap:8px;margin-top:10px}
 .series-item{
